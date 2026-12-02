@@ -57,7 +57,8 @@ const loadElements = async (drawing: Drawing) => {
 export const MAIN_AREA_WIDTH = 1280;
 export const MAIN_AREA_HEIGHT = 800;
 // Si el dibujo entero se vería a menos de esta escala, se recorta.
-const MIN_SCALE = 0.2;
+// (Un esquema de unos 2500 px de ancho sale a 0,13 y se lee bien entero.)
+const MIN_SCALE = 0.1;
 
 type Box = { x: number; y: number; width: number; height: number };
 
