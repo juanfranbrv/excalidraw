@@ -143,6 +143,7 @@ import "./index.scss";
 import { AppSidebar } from "./components/AppSidebar";
 import { AuthGate } from "./awordz/AuthGate";
 import { CommentsLayer } from "./awordz/CommentsLayer";
+import { WebMCPTools } from "./awordz/webmcp";
 
 import type { CollabAPI } from "./collab/Collab";
 
@@ -1198,6 +1199,7 @@ const ExcalidrawWrapper = () => {
         )}
       </Excalidraw>
       <CommentsLayer />
+      <WebMCPTools />
     </div>
   );
 };
