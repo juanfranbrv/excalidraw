@@ -49,6 +49,13 @@ vi.mock("../../excalidraw-app/data/firebase.ts", () => {
   };
 });
 
+// La app solo se muestra con sesión iniciada (AuthGate); simulamos una.
+vi.mock("../awordz/api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../awordz/api")>()),
+  getMe: async () => ({ name: "Test", email: "test@awordz.com" }),
+  listDrawings: async () => [],
+}));
+
 vi.mock("socket.io-client", () => {
   return {
     default: () => {
