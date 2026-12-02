@@ -1,7 +1,18 @@
 import { Excalidraw, ExcalidrawAPIProvider } from "@excalidraw/excalidraw";
 import { act, render, waitFor } from "@excalidraw/excalidraw/tests/test-utils";
 
+import { vi } from "vitest";
+
+import { appJotaiStore } from "../app-jotai";
+import { commentsDrawingAtom } from "../awordz/comments";
 import { WebMCPTools } from "../awordz/webmcp";
+
+vi.mock("../awordz/api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../awordz/api")>()),
+  listDrawings: async () => [
+    { id: "d1", roomKey: "k", title: "Prueba de comentarios" },
+  ],
+}));
 
 type Tool = {
   name: string;
@@ -36,6 +47,7 @@ describe("WebMCP tools", () => {
 
   afterEach(() => {
     delete (document as any).modelContext;
+    appJotaiStore.set(commentsDrawingAtom, undefined);
   });
 
   const run = async (name: string, input: any) => {
@@ -108,6 +120,13 @@ describe("WebMCP tools", () => {
     expect(result).toContain('id "missing" not found');
     expect(result).toContain("type must be one of");
     expect(h.elements.length).toBe(0);
+  });
+
+  it("names a saved drawing by its saved title", async () => {
+    appJotaiStore.set(commentsDrawingAtom, "d1");
+    expect(await run("read_canvas", {})).toMatch(
+      /^Drawing "Prueba de comentarios": 0 elements\./,
+    );
   });
 
   it("refuses comments on drawings that are not saved", async () => {

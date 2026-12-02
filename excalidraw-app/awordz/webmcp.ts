@@ -32,6 +32,7 @@ import type {
 
 import { appJotaiStore } from "../app-jotai";
 
+import { listDrawings } from "./api";
 import {
   commentsAtom,
   commentsDrawingAtom,
@@ -198,7 +199,16 @@ const readCanvas = (api: API): ToolDefinition => ({
     const elements = api
       .getSceneElements()
       .filter((el) => !(el.type === "text" && el.containerId));
-    const lines = [`Drawing "${api.getName()}": ${elements.length} elements.`];
+    const drawingId = appJotaiStore.get(commentsDrawingAtom);
+    // En un dibujo guardado vale su título; si no, el nombre del lienzo.
+    let title = api.getName();
+    if (drawingId) {
+      const saved = await listDrawings()
+        .then((list) => list.find((d) => d.id === drawingId))
+        .catch(() => undefined);
+      title = saved?.title || title;
+    }
+    const lines = [`Drawing "${title}": ${elements.length} elements.`];
     if (elements.length) {
       const [minX, minY, maxX, maxY] = getCommonBounds(elements);
       lines.push(
@@ -222,7 +232,6 @@ const readCanvas = (api: API): ToolDefinition => ({
       lines.push(`…and ${elements.length - shown} more elements not listed.`);
     }
 
-    const drawingId = appJotaiStore.get(commentsDrawingAtom);
     if (!drawingId) {
       lines.push("Comments: not available (this drawing is not saved).");
     } else {
