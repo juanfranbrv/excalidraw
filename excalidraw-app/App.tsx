@@ -44,6 +44,7 @@ import {
   usersIcon,
   share,
   youtubeIcon,
+  LoadIcon,
 } from "@excalidraw/excalidraw/components/icons";
 import { isElementLink } from "@excalidraw/element";
 import {
@@ -83,6 +84,7 @@ import {
   useAtom,
   useAtomValue,
   useAtomWithInitialValue,
+  useSetAtom,
   appJotaiStore,
 } from "./app-jotai";
 import {
@@ -144,6 +146,7 @@ import { AppSidebar } from "./components/AppSidebar";
 import { AuthGate } from "./awordz/AuthGate";
 import { CommentsLayer } from "./awordz/CommentsLayer";
 import { WebMCPTools } from "./awordz/webmcp";
+import { DrawingsDialog, drawingsDialogAtom } from "./awordz/DrawingsDialog";
 
 import type { CollabAPI } from "./collab/Collab";
 
@@ -402,6 +405,7 @@ const ExcalidrawWrapper = () => {
   }, []);
 
   const [, setShareDialogState] = useAtom(shareDialogStateAtom);
+  const openDrawings = useSetAtom(drawingsDialogAtom);
   const [collabAPI] = useAtom(collabAPIAtom);
   const [isCollaborating] = useAtomWithInitialValue(isCollaboratingAtom, () => {
     return isCollaborationLink(window.location.href);
@@ -941,20 +945,34 @@ const ExcalidrawWrapper = () => {
         theme={editorTheme}
         onThemeChange={setAppTheme}
         renderTopRightUI={(isMobile) => {
-          if (isMobile || !collabAPI || !isCollabAvailable) {
+          if (isMobile) {
             return null;
           }
+          const showCollab = !!collabAPI && isCollabAvailable;
 
           return (
             <div className="excalidraw-ui-top-right">
-              {collabError.message && <CollabError collabError={collabError} />}
-              <LiveCollaborationTrigger
-                isCollaborating={isCollaborating}
-                onSelect={() =>
-                  setShareDialogState({ isOpen: true, type: "share" })
-                }
-                editorInterface={editorInterface}
-              />
+              <button
+                type="button"
+                className="awordz-drawings-trigger"
+                onClick={() => openDrawings(true)}
+                title="Dibujos del equipo"
+              >
+                {LoadIcon}
+                Dibujos
+              </button>
+              {showCollab && collabError.message && (
+                <CollabError collabError={collabError} />
+              )}
+              {showCollab && (
+                <LiveCollaborationTrigger
+                  isCollaborating={isCollaborating}
+                  onSelect={() =>
+                    setShareDialogState({ isOpen: true, type: "share" })
+                  }
+                  editorInterface={editorInterface}
+                />
+              )}
             </div>
           );
         }}
@@ -1027,6 +1045,7 @@ const ExcalidrawWrapper = () => {
         />
 
         <AppSidebar />
+        <DrawingsDialog />
 
         {errorMessage && (
           <ErrorDialog onClose={() => setErrorMessage("")}>

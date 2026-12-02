@@ -1,5 +1,4 @@
 import { eyeIcon, LoadIcon } from "@excalidraw/excalidraw/components/icons";
-import { useExcalidrawAPI } from "@excalidraw/excalidraw";
 import { MainMenu } from "@excalidraw/excalidraw/index";
 import React from "react";
 
@@ -8,6 +7,8 @@ import { isDevEnv } from "@excalidraw/common";
 import type { Theme } from "@excalidraw/element/types";
 
 import { LanguageList } from "../app-language/LanguageList";
+import { useSetAtom } from "../app-jotai";
+import { drawingsDialogAtom } from "../awordz/DrawingsDialog";
 
 import { saveDebugState } from "./DebugCanvas";
 
@@ -18,15 +19,10 @@ export const AppMainMenu: React.FC<{
   theme: Theme | "system";
   refresh: () => void;
 }> = React.memo((props) => {
-  const excalidrawAPI = useExcalidrawAPI();
+  const openDrawings = useSetAtom(drawingsDialogAtom);
   return (
     <MainMenu>
-      <MainMenu.Item
-        icon={LoadIcon}
-        onSelect={() =>
-          excalidrawAPI?.toggleSidebar({ name: "default", tab: "drawings" })
-        }
-      >
+      <MainMenu.Item icon={LoadIcon} onSelect={() => openDrawings(true)}>
         Dibujos del equipo
       </MainMenu.Item>
       <MainMenu.DefaultItems.LoadScene />
