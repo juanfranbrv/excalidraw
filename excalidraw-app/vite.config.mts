@@ -307,12 +307,19 @@ export default defineConfig(({ mode }) => {
       ViteEjsPlugin(),
       VitePWA({
         registerType: "autoUpdate",
+        // El registro lo hace awordz/updateNotice.ts, que avisa y recarga
+        // cuando llega una versión nueva.
+        injectRegister: false,
         devOptions: {
           /* set this flag to true to enable in Development mode */
           enabled: envVars.VITE_APP_ENABLE_PWA === "true",
         },
 
         workbox: {
+          // El worker nuevo toma el control en cuanto se instala; así salta
+          // controllerchange y updateNotice.ts avisa y recarga.
+          skipWaiting: true,
+          clientsClaim: true,
           // Serve the cached app shell only for the paths the app lives on
           // (matched against pathname + search). Anything else goes to the
           // network, so that unknown paths get the server's 404.
@@ -414,8 +421,7 @@ export default defineConfig(({ mode }) => {
         manifest: {
           short_name: "Awordz Draw",
           name: "Awordz Draw",
-          description:
-            "Pizarra colaborativa del equipo de Awordz.",
+          description: "Pizarra colaborativa del equipo de Awordz.",
           icons: [
             {
               src: "android-chrome-192x192.png",

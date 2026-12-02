@@ -446,3 +446,38 @@ $green: #14624f;
     background: #f7f8f8;
   }
 }
+
+// Aviso de versión nueva (updateNotice.ts).
+.awordz-update {
+  position: fixed;
+  left: 50%;
+  bottom: 1rem;
+  z-index: 10000;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  max-width: calc(100vw - 32px);
+  padding: 0.6rem 0.8rem 0.6rem 1rem;
+  background: $green;
+  color: #fff;
+  border-radius: 10px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+  font-family: Assistant, system-ui, sans-serif;
+  font-size: 0.95rem;
+
+  button {
+    flex-shrink: 0;
+    padding: 0.35rem 0.7rem;
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    border-radius: 6px;
+    background: transparent;
+    color: #fff;
+    font: inherit;
+    cursor: pointer;
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.15);
+    }
+  }
+}
