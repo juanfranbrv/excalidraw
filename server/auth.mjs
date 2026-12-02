@@ -74,7 +74,11 @@ export const createAuth = async (dataDir) => {
     const session = await auth.api.getSession({
       headers: fromNodeHeaders(nodeHeaders),
     });
-    return session?.user ?? null;
+    const user = session?.user ?? null;
+    // La lista se mira en cada petición, no solo al crear la cuenta:
+    // quien sale de ALLOWED_EMAILS / ALLOWED_DOMAINS pierde el acceso
+    // aunque ya tenga cuenta o una sesión abierta.
+    return user && isEmailAllowed(user.email) ? user : null;
   };
 
   return { auth, handler: toNodeHandler(auth), getUser };
