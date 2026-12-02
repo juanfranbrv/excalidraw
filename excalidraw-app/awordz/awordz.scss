@@ -540,6 +540,19 @@ $green: #14624f;
     }
   }
 
+  &__partial {
+    position: absolute;
+    right: 0.4rem;
+    bottom: 0.4rem;
+    padding: 0.05rem 0.4rem;
+    font-size: 0.7rem;
+    font-style: normal;
+    background: var(--island-bg-color, #fff);
+    border: 1px solid var(--default-border-color, #ddd);
+    border-radius: 4px;
+    opacity: 0.8;
+  }
+
   &__svg {
     width: 100%;
     height: 100%;

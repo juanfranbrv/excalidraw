@@ -51,6 +51,7 @@ const DrawingThumbnail = ({ drawing }: { drawing: Drawing }) => {
   const [state, setState] = useState<"loading" | "ready" | "empty" | "error">(
     "loading",
   );
+  const [partial, setPartial] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -66,7 +67,8 @@ const DrawingThumbnail = ({ drawing }: { drawing: Drawing }) => {
           return;
         }
         // Copia: la misma miniatura puede estar en más de un sitio.
-        ref.current.appendChild(thumbnail.cloneNode(true));
+        ref.current.appendChild(thumbnail.svg.cloneNode(true));
+        setPartial(thumbnail.partial);
         setState("ready");
       })
       .catch(() => !cancelled && setState("error"));
@@ -81,6 +83,9 @@ const DrawingThumbnail = ({ drawing }: { drawing: Drawing }) => {
       {state === "loading" && <span>Cargando…</span>}
       {state === "empty" && <span>Vacío</span>}
       {state === "error" && <span>Sin vista previa</span>}
+      {state === "ready" && partial && (
+        <em className="awordz-gallery__partial">Zona principal</em>
+      )}
     </div>
   );
 };
