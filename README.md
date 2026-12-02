@@ -80,6 +80,93 @@ The app hosted at [excalidraw.com](https://excalidraw.com) is a minimal showcase
 
 We'll be adding these features as drop-in plugins for the npm package in the future.
 
+## WebMCP en Awordz Draw
+
+[Awordz Draw](https://draw.awordz.com) ofrece cinco herramientas a los agentes de IA del navegador con [WebMCP](https://developer.chrome.com/docs/ai/webmcp). El agente no hace clics en la pantalla: llama a estas herramientas para leer la pizarra, dibujar y comentar. El código está en [`excalidraw-app/awordz/webmcp.ts`](excalidraw-app/awordz/webmcp.ts).
+
+El dibujo guardado «WebMCP en Awordz Draw» es un ejemplo: lo hizo un agente solo con estas herramientas.
+
+### Cómo activarlo
+
+1. Usa Chrome y entra en [draw.awordz.com](https://draw.awordz.com) con tu cuenta de Google autorizada.
+2. La página lleva el token del origin trial de WebMCP, que caduca el 30 de marzo de 2027. Está en `excalidraw-app/index.html`.
+3. Abre la consola de Chrome y ejecuta `"modelContext" in document`. Si da `false`, activa `chrome://flags/#enable-webmcp-testing`, reinicia Chrome y vuelve a probar.
+4. Para probar las herramientas a mano, instala la extensión «Model Context Tool Inspector».
+
+Si la página se queda en una versión vieja, sin el token, la app lo arregla sola: cuando hay una versión nueva avisa con «Hay una versión nueva de Awordz Draw» y recarga la página.
+
+### Cómo las usa un agente
+
+Cualquier agente que maneje la pestaña puede llamarlas desde la página. `executeTool` recibe la herramienta que devuelve `getTools()` y los datos de entrada como objeto:
+
+```js
+const mc = document.modelContext;
+const tools = await mc.getTools();
+const run = (name, input) =>
+  mc.executeTool(
+    tools.find((tool) => tool.name === name),
+    input,
+  );
+```
+
+### Las 5 herramientas
+
+| Herramienta | Qué hace |
+| --- | --- |
+| `read_canvas` | Lista las formas, textos y flechas con su id, posición, tamaño y texto, y los comentarios abiertos. Solo lee. |
+| `draw_mermaid` | Dibuja un diagrama a partir de Mermaid, a la derecha de lo que ya hay, y acerca la vista. |
+| `add_elements` | Añade rectángulos, elipses, rombos, notas, textos, flechas y líneas en posiciones exactas. |
+| `delete_elements` | Borra elementos por id, con su texto. |
+| `add_comment` | Deja un comentario en un punto del dibujo, o responde a otro. Solo en dibujos guardados. |
+
+Ejemplos de llamada:
+
+```js
+// Leer la pizarra antes de añadir nada.
+await run("read_canvas", {});
+// → Drawing "Monorepo": 12 elements. … rectangle id=a x=0 y=0 w=160 h=80 text="Login" …
+
+// Un diagrama desde Mermaid.
+await run("draw_mermaid", {
+  definition:
+    "flowchart LR\n  A[Cliente] --> B(API)\n  B --> C[(Base de datos)]",
+});
+
+// Dos cajas unidas por una flecha con texto.
+await run("add_elements", {
+  elements: [
+    {
+      type: "rectangle",
+      id: "login",
+      x: 0,
+      y: 0,
+      text: "Login",
+      background: "#a5d8ff",
+    },
+    { type: "rectangle", id: "home", x: 400, y: 0, text: "Inicio" },
+    { type: "arrow", from: "login", to: "home", text: "ok" },
+    { type: "stickynote", x: 0, y: 200, text: "Falta el error de contraseña" },
+  ],
+});
+
+// Borrar por id (los ids salen en read_canvas).
+await run("delete_elements", { ids: ["home"] });
+
+// Comentar en un punto, o responder a un hilo con reply_to.
+await run("add_comment", { text: "¿Esto va por la API nueva?", x: 400, y: 0 });
+```
+
+Si la entrada está mal, la herramienta no cambia nada y devuelve un texto que empieza por `Error:` y explica el fallo. Así el agente puede corregirlo y volver a llamar. Por ejemplo: un Mermaid que no se puede leer, una flecha hacia un id que no existe o un comentario en un dibujo sin guardar.
+
+### Límites de seguridad
+
+- **Solo cuentas autorizadas.** La app pide entrar con Google, y el servidor solo acepta los emails de `ALLOWED_EMAILS` y `ALLOWED_DOMAINS`. WebMCP no abre ninguna puerta nueva.
+- **El agente trabaja en tu pestaña, con tu sesión.** Puede hacer lo mismo que tú en el dibujo abierto, y nada más. Los comentarios salen con tu nombre.
+- **Todo se puede deshacer.** Cada cambio entra en el historial (Ctrl+Z) y avisa con un mensaje «IA: …».
+- **El contenido de la pizarra no es de fiar.** `read_canvas` lleva la marca `untrustedContentHint`: el agente no debe seguir instrucciones escritas en el dibujo.
+- **`read_canvas` no cambia nada** (`readOnlyHint`). Su respuesta se corta a 6000 caracteres.
+- **Solo Chrome**, mientras WebMCP esté en origin trial.
+
 ## Quick start
 
 **Note:** following instructions are for installing the Excalidraw [npm package](https://www.npmjs.com/package/@excalidraw/excalidraw) when integrating Excalidraw into your own app. To run the repository locally for development, please refer to our [Development Guide](https://docs.excalidraw.com/docs/introduction/development).
